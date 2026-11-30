@@ -1,5 +1,5 @@
 
-name: Deploy E-commerce Frontend
+name: AWS E-commerce Deploy and Destroy
 
 on:
   push:
@@ -7,24 +7,84 @@ on:
       - main
     paths:
       - 'frontend/**'
+      - 'backend/**'
+      - 'terraform/**'
       - '.github/workflows/deploy.yml'
+
   workflow_dispatch:
+    inputs:
+      action:
+        description: 'Choose what to do with AWS resources'
+        required: true
+        type: choice
+        options:
+          - deploy
+          - destroy
+        default: deploy
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aws-ecommerce-deployment
+  cancel-in-progress: false
 
 jobs:
-  deploy-frontend:
+  deploy:
+    name: Deploy application to AWS
+    if: github.event_name == 'push' || inputs.action == 'deploy'
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout Code
+      - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Configure AWS Credentials
+      - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ap-south-1
 
-      - name: Deploy Frontend to S3
-        run: |
-          aws s3 sync frontend/ s3://serverless-ecommerse-frontend-453019403268/ --delete
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      - name: Initialize Terraform
+        run: terraform -chdir=terraform init -input=false
+
+      - name: Validate Terraform
+        run: terraform -chdir=terraform validate
+
+      - name: Terraform Plan
+        run: terraform -chdir=terraform plan -input=false -out=tfplan
+
+      - name: Deploy to AWS
+        run: terraform -chdir=terraform apply -input=false -auto-approve tfplan
+
+  destroy:
+    name: Destroy AWS application resources
+    if: github.event_name == 'workflow_dispatch' && inputs.action == 'destroy'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ap-south-1
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      - name: Initialize Terraform
+        run: terraform -chdir=terraform init -input=false
+
+      - name: Preview deletion
+        run: terraform -chdir=terraform plan -destroy
+
+      - name: Destroy AWS resources
+        run: terraform -chdir=terraform destroy -auto-approve -input=false
