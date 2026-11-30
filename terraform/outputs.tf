@@ -13,3 +13,21 @@ output "aws_region" {
 output "project_name" {
   value = var.project-1
 }
+
+
+
+output "products_table" {
+  value = aws_dynamodb_table.products.name
+}
+
+output "customers_table" {
+  value = aws_dynamodb_table.customers.name
+}
+
+output "cart_table" {
+  value = aws_dynamodb_table.cart.name
+}
+
+output "orders_table" {
+  value = aws_dynamodb_table.orders.name
+}
