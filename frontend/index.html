@@ -1,0 +1,141 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pravin's Online Store</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f5f6fa;
+      color: #222;
+    }
+    header {
+      background: #172337;
+      color: white;
+      padding: 18px 6%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header a { color: white; text-decoration: none; margin-left: 15px; }
+    .hero {
+      background: #dcecff;
+      padding: 45px 6%;
+      text-align: center;
+    }
+    .hero h1 { font-size: 34px; }
+    .products {
+      padding: 30px 6%;
+    }
+    #productList {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+    }
+    .product {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px #0001;
+    }
+    .product h3 { margin-top: 0; }
+    button {
+      background: #0879d1;
+      color: white;
+      border: 0;
+      padding: 11px 16px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover { background: #005da8; }
+    #message { padding: 10px 0; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h2>My E-Commerce Store</h2>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="cart.html">Cart</a>
+    <a href="login.html">Login</a>
+    <a href="register.html">Register</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <h1>Welcome to Our Online Store</h1>
+  <p>Discover products and shop online with ease.</p>
+  <button onclick="window.location.href='register.html'">
+    Create Account
+  </button>
+</section>
+
+<section class="products">
+  <h2>Our Products</h2>
+  <p id="message">Loading products...</p>
+  <div id="productList"></div>
+</section>
+
+<script type="module">
+  import { apiRequest } from "./js/app.js";
+
+  const productList = document.getElementById("productList");
+  const message = document.getElementById("message");
+
+  async function showProducts() {
+    try {
+      const result = await apiRequest("/products");
+      const products = result.products || [];
+
+      message.textContent = products.length
+        ? ""
+        : "No products available yet.";
+
+      products.forEach(product => {
+        const card = document.createElement("div");
+        card.className = "product";
+
+        const name = document.createElement("h3");
+        name.textContent = product.name || product.productId;
+
+        const price = document.createElement("p");
+        price.textContent = "Price: ₹" + (product.price ?? "N/A");
+
+        const description = document.createElement("p");
+        description.textContent = product.description || "";
+
+        const addButton = document.createElement("button");
+        addButton.textContent = "Add to Cart";
+
+        addButton.addEventListener("click", async () => {
+          try {
+            await apiRequest("/cart", "POST", {
+              productId: product.productId,
+              quantity: 1
+            });
+            alert("Product added to cart!");
+          } catch (error) {
+            alert("Please log in first: " + error.message);
+          }
+        });
+
+        card.append(name, price, description, addButton);
+        productList.appendChild(card);
+      });
+    } catch (error) {
+      message.textContent = "Unable to load products: " + error.message;
+    }
+  }
+
+  showProducts();
+</script>
+
+</body>
+</html>

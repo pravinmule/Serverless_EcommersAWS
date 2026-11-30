@@ -1,0 +1,38 @@
+
+{
+  "serverless-ecommerse-products": [
+    {
+      "PutRequest": {
+        "Item": {
+          "productId": { "S": "PROD001" },
+          "name": { "S": "Laptop" },
+          "description": { "S": "Powerful laptop for work and study" },
+          "price": { "N": "55000" },
+          "stock": { "N": "10" }
+        }
+      }
+    },
+    {
+      "PutRequest": {
+        "Item": {
+          "productId": { "S": "PROD002" },
+          "name": { "S": "Smartphone" },
+          "description": { "S": "Latest smartphone with excellent camera" },
+          "price": { "N": "25000" },
+          "stock": { "N": "15" }
+        }
+      }
+    },
+    {
+      "PutRequest": {
+        "Item": {
+          "productId": { "S": "PROD003" },
+          "name": { "S": "Headphones" },
+          "description": { "S": "Wireless headphones" },
+          "price": { "N": "2500" },
+          "stock": { "N": "20" }
+        }
+      }
+    }
+  ]
+}

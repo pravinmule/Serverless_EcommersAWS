@@ -1,0 +1,89 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Shopping Cart</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #f5f6fa; }
+    header { background: #172337; color: white; padding: 18px 6%; }
+    main { max-width: 900px; margin: 30px auto; padding: 20px; }
+    .cart-item { background: white; padding: 18px; margin-bottom: 12px; border-radius: 8px; }
+    button { background: #0879d1; color: white; padding: 11px 18px; border: 0; border-radius: 5px; cursor: pointer; }
+    #message { margin: 15px 0; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h2>My Shopping Cart</h2>
+  <a href="index.html" style="color:white">Continue Shopping</a>
+</header>
+
+<main>
+  <h2>Cart Items</h2>
+  <p id="message">Loading your cart...</p>
+  <div id="cartItems"></div>
+  <h3 id="total">Total: ₹0</h3>
+  <button id="orderButton">Place Order</button>
+</main>
+
+<script type="module">
+  import { apiRequest } from "./js/app.js";
+
+  const cartItems = document.getElementById("cartItems");
+  const message = document.getElementById("message");
+  const totalElement = document.getElementById("total");
+  const orderButton = document.getElementById("orderButton");
+
+  async function loadCart() {
+    try {
+      const result = await apiRequest("/cart");
+      const items = result.items || [];
+
+      cartItems.innerHTML = "";
+
+      if (items.length === 0) {
+        message.textContent = "Your cart is empty.";
+      } else {
+        message.textContent = "";
+
+        items.forEach(item => {
+          const div = document.createElement("div");
+          div.className = "cart-item";
+
+          const name = document.createElement("h3");
+          name.textContent = item.name || item.productId;
+
+          const details = document.createElement("p");
+          details.textContent =
+            `Quantity: ${item.quantity} | Price: ₹${item.price}`;
+
+          div.append(name, details);
+          cartItems.appendChild(div);
+        });
+      }
+
+      totalElement.textContent = "Total: ₹" + (result.total || 0);
+    } catch (error) {
+      message.textContent = "Please log in to view your cart: " + error.message;
+    }
+  }
+
+  orderButton.addEventListener("click", async () => {
+    try {
+      const result = await apiRequest("/orders", "POST", {});
+      alert("Order placed successfully!");
+      console.log("Order:", result);
+      loadCart();
+    } catch (error) {
+      alert("Unable to place order: " + error.message);
+    }
+  });
+
+  loadCart();
+</script>
+
+</body>
+</html>

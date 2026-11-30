@@ -59,9 +59,20 @@ resource "aws_apigatewayv2_route" "routes" {
 
   route_key = each.key
 
-  authorization_type = "NONE"
+
 
   target = "integrations/${aws_apigatewayv2_integration.lambda[each.value].id}"
+
+  authorization_type = contains(
+    ["POST /cart", "GET /cart", "POST /orders"],
+    each.key
+  ) ? "JWT" : "NONE"
+
+  authorizer_id = contains(
+    ["POST /cart", "GET /cart", "POST /orders"],
+    each.key
+  ) ? aws_apigatewayv2_authorizer.cognito.id : null
+
 }
 
 # Allow API Gateway to invoke Lambda

@@ -52,3 +52,16 @@ output "api_gateway_url" {
   description = "Ecommerce API Gateway URL"
   value       = aws_apigatewayv2_api.ecommerce.api_endpoint
 }
+
+
+output "cognito_user_pool_id" {
+  value = aws_cognito_user_pool.ecommerce.id
+}
+
+output "cognito_client_id" {
+  value = aws_cognito_user_pool_client.ecommerce.id
+}
+
+output "frontend_website_url" {
+  value = aws_s3_bucket_website_configuration.frontend.website_endpoint
+}
