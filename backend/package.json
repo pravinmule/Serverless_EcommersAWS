@@ -1,0 +1,11 @@
+
+{
+  "name": "serverless-ecommerce-backend",
+  "version": "1.0.0",
+  "description": "AWS serverless ecommerce backend",
+  "main": "index.js",
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.900.0",
+    "@aws-sdk/lib-dynamodb": "^3.900.0"
+  }
+}

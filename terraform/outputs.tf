@@ -31,3 +31,24 @@ output "cart_table" {
 output "orders_table" {
   value = aws_dynamodb_table.orders.name
 }
+
+
+output "lambda_function_names" {
+  value = {
+    for name, function in aws_lambda_function.ecommerce :
+    name => function.function_name
+  }
+}
+
+output "lambda_function_arns" {
+  value = {
+    for name, function in aws_lambda_function.ecommerce :
+    name => function.arn
+  }
+}
+
+
+output "api_gateway_url" {
+  description = "Ecommerce API Gateway URL"
+  value       = aws_apigatewayv2_api.ecommerce.api_endpoint
+}
